@@ -13,6 +13,16 @@
 </head>
 <body>
 
+  <!-- Bar atas: tombol masuk / info akun (diisi oleh script.js) -->
+  <header class="bar-atas">
+    <strong class="merek">Rel Pakaian</strong>
+    <div class="akun">
+      <span id="info-akun" class="info-akun"></span>
+      <button type="button" id="tombol-masuk" class="tombol-akun">Masuk</button>
+      <button type="button" id="tombol-keluar" class="tombol-akun" hidden>Keluar</button>
+    </div>
+  </header>
+
   <main>
     <h1>Koleksi di rel</h1>
     <p class="petunjuk">Arahkan kursor ke pakaian untuk memutarnya, klik untuk melihat detail dan membeli.</p>
@@ -28,7 +38,7 @@
 
     <!-- Tampil data pesanan (diisi oleh script.js) -->
     <section class="pesanan">
-      <h2>Pesanan masuk</h2>
+      <h2>Pesanan saya</h2>
       <div class="bungkus-tabel">
         <table>
           <thead>
@@ -40,7 +50,7 @@
             </tr>
           </thead>
           <tbody id="isi-pesanan">
-            <tr><td colspan="4">Belum ada pesanan.</td></tr>
+            <tr><td colspan="4">Masuk untuk melihat pesanan Anda.</td></tr>
           </tbody>
         </table>
       </div>
@@ -99,8 +109,31 @@
     </div>
   </dialog>
 
+  <!-- Jendela login / daftar akun -->
+  <dialog id="jendela-login">
+    <button type="button" id="tutup-login" class="tombol-tutup" aria-label="Tutup">&times;</button>
+    <h2 id="judul-login">Masuk</h2>
+    <p id="sub-login" class="sub-login">Masuk dengan email dan password untuk membeli.</p>
+
+    <form id="form-login">
+      <label for="email">Email</label>
+      <input type="email" id="email" autocomplete="email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" minlength="6" autocomplete="current-password" required>
+
+      <button type="submit" id="tombol-login">Masuk</button>
+      <p id="pesan-login" class="pesan-form"></p>
+    </form>
+
+    <p class="ganti-mode">
+      <span id="teks-ganti">Belum punya akun?</span>
+      <button type="button" id="tombol-ganti" class="tombol-teks">Daftar</button>
+    </p>
+  </dialog>
+
   <!-- Library Supabase, lalu file JavaScript kita -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="script.js"></script>
 </body>
 </html>

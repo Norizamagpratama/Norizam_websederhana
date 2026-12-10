@@ -31,6 +31,52 @@ h1 {
   margin: 12px 16px 22px;
 }
 
+/* ===== Bar atas dan akun ===== */
+.bar-atas {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 14px 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.merek {
+  font-family: "Newsreader", serif;
+  font-weight: 400;
+  font-size: 20px;
+}
+
+.akun {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.info-akun {
+  color: #2b4a6f;
+  overflow-wrap: anywhere;
+}
+
+.tombol-akun {
+  padding: 7px 16px;
+  border: 1px solid #2b4a6f;
+  border-radius: 20px;
+  background: #fff;
+  color: #2b4a6f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tombol-akun:hover,
+.tombol-akun:focus-visible {
+  background: #2b4a6f;
+  color: #fff;
+}
+
 /* ===== Lemari dan rel ===== */
 .lemari {
   width: min(1060px, calc(100% - 32px));
@@ -267,6 +313,41 @@ form button:disabled {
 .pesan-form {
   font-size: 13px;
   margin-top: 8px;
+}
+
+/* ===== Jendela login ===== */
+#jendela-login {
+  width: min(400px, calc(100% - 32px));
+}
+
+#jendela-login h2 {
+  margin-bottom: 4px;
+}
+
+.sub-login {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+#form-login button {
+  margin-top: 16px;
+}
+
+.ganti-mode {
+  font-size: 14px;
+  margin-top: 14px;
+  text-align: center;
+}
+
+.tombol-teks {
+  border: none;
+  background: none;
+  color: #2b4a6f;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 @media (max-width: 560px) {

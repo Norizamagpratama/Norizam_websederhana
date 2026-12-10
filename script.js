@@ -1,8 +1,8 @@
 // ===== 1. Pengaturan Supabase =====
-// Isi dengan data dari dashboard Supabase.
-// Pakai publishable key (atau anon key), JANGAN secret / service_role key.
-const SUPABASE_URL = "";
-const SUPABASE_KEY = "";
+// URL proyek TANPA "/rest/v1/" di belakang (library Supabase menambahkannya sendiri).
+// Publishable key aman dipakai di browser, JANGAN pakai secret / service_role key.
+const SUPABASE_URL = "https://iahjumjkpxufgtqhkcaq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bwVSLGP3CdL4j01D8b1L9Q_z4lJmzWg";
 
 // Koneksi hanya dibuat kalau URL dan key sudah diisi
 const db = SUPABASE_URL && SUPABASE_KEY
@@ -61,7 +61,17 @@ const teksTotal = document.getElementById("total");
 const pesanForm = document.getElementById("pesan-form");
 const tombolBeli = document.getElementById("tombol-beli");
 
+const jendelaLogin = document.getElementById("jendela-login");
+const formLogin = document.getElementById("form-login");
+const pesanLogin = document.getElementById("pesan-login");
+const tombolLogin = document.getElementById("tombol-login");
+const tombolMasuk = document.getElementById("tombol-masuk");
+const tombolKeluar = document.getElementById("tombol-keluar");
+const infoAkun = document.getElementById("info-akun");
+
 let produkDipilih = null;
+let pengguna = null;      // data user yang sedang login (null = belum login)
+let modeDaftar = false;   // false = mode Masuk, true = mode Daftar
 
 // ===== 4. Menampilkan produk di rel =====
 daftarProduk.forEach(function (produk) {
@@ -90,6 +100,12 @@ daftarProduk.forEach(function (produk) {
 
 // ===== 5. Jendela detail =====
 function bukaDetail(produk) {
+  // Harus login dulu sebelum bisa membeli
+  if (!pengguna) {
+    bukaLogin("Masuk dulu untuk membeli " + produk.nama + ".");
+    return;
+  }
+
   produkDipilih = produk;
   form.reset();
   pesanForm.textContent = "";
@@ -123,6 +139,11 @@ form.addEventListener("submit", async function (event) {
     pesanForm.textContent = "Database belum terhubung. Isi URL dan key di script.js.";
     return;
   }
+  if (!pengguna) {
+    jendela.close();
+    bukaLogin("Sesi login berakhir. Masuk lagi untuk membeli.");
+    return;
+  }
 
   tombolBeli.disabled = true;
   pesanForm.textContent = "Menyimpan...";
@@ -132,7 +153,8 @@ form.addEventListener("submit", async function (event) {
     wa: document.getElementById("wa").value.trim(),
     produk: produkDipilih.nama,
     ukuran: document.getElementById("ukuran").value,
-    jumlah: Number(inputJumlah.value)
+    jumlah: Number(inputJumlah.value),
+    user_id: pengguna.id   // pesanan dicatat atas nama akun yang login
   });
 
   tombolBeli.disabled = false;
@@ -145,7 +167,117 @@ form.addEventListener("submit", async function (event) {
   form.reset();
   hitungTotal();
   pesanForm.textContent = "Pesanan berhasil dikirim!";
+  function tampilBarisKosong(teks) {
+  isiPesanan.textContent = "";
+  const baris = document.createElement("tr");
+  const sel = document.createElement("td");
+  sel.colSpan = 4;
+  sel.textContent = teks;
+  baris.appendChild(sel);
+  isiPesanan.appendChild(baris);
+}
+
+// ===== 8. Login email & password (Supabase Auth) =====
+function bukaLogin(pesan) {
+  formLogin.reset();
+  aturMode(false);
+  pesanLogin.textContent = pesan || "";
+  jendelaLogin.showModal();
+}
+
+function aturMode(daftar) {
+  modeDaftar = daftar;
+  document.getElementById("judul-login").textContent = daftar ? "Daftar akun" : "Masuk";
+  document.getElementById("sub-login").textContent = daftar
+    ? "Buat akun dengan email dan password (minimal 6 karakter)."
+    : "Masuk dengan email dan password untuk membeli.";
+  tombolLogin.textContent = daftar ? "Daftar" : "Masuk";
+  document.getElementById("teks-ganti").textContent = daftar ? "Sudah punya akun?" : "Belum punya akun?";
+  document.getElementById("tombol-ganti").textContent = daftar ? "Masuk" : "Daftar";
+  document.getElementById("password").autocomplete = daftar ? "new-password" : "current-password";
+  pesanLogin.textContent = "";
+}
+
+document.getElementById("tombol-ganti").addEventListener("click", function () {
+  aturMode(!modeDaftar);
+});
+
+document.getElementById("tutup-login").addEventListener("click", function () {
+  jendelaLogin.close();
+});
+
+tombolMasuk.addEventListener("click", function () {
+  bukaLogin();
+});
+
+tombolKeluar.addEventListener("click", async function () {
+  if (db) await db.auth.signOut();
+});
+
+formLogin.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  if (!db) {
+    pesanLogin.textContent = "Database belum terhubung.";
+    return;
+  }
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  tombolLogin.disabled = true;
+  pesanLogin.textContent = modeDaftar ? "Mendaftarkan..." : "Memeriksa...";
+
+  let hasil;
+  if (modeDaftar) {
+    hasil = await db.auth.signUp({ email: email, password: password });
+  } else {
+    hasil = await db.auth.signInWithPassword({ email: email, password: password });
+  }
+
+  tombolLogin.disabled = false;
+
+  if (hasil.error) {
+    pesanLogin.textContent = terjemahError(hasil.error.message);
+    return;
+  }
+
+  // Kalau konfirmasi email aktif di Supabase, daftar belum langsung login
+  if (modeDaftar && !hasil.data.session) {
+    aturMode(false);
+    pesanLogin.textContent = "Akun dibuat. Buka email Anda dan klik link konfirmasi, lalu masuk di sini.";
+    return;
+  }
+
+  jendelaLogin.close();
+});
+
+function terjemahError(pesan) {
+  if (pesan.includes("Invalid login credentials")) return "Email atau password salah.";
+  if (pesan.includes("Email not confirmed")) return "Email belum dikonfirmasi. Cek kotak masuk email Anda.";
+  if (pesan.includes("already registered")) return "Email ini sudah terdaftar. Silakan masuk.";
+  if (pesan.includes("Password should be")) return "Password minimal 6 karakter.";
+  return "Gagal: " + pesan;
+}
+
+// Tampilan berubah otomatis setiap status login berubah
+function aturTampilanAkun(session) {
+  pengguna = session ? session.user : null;
+  infoAkun.textContent = pengguna ? pengguna.email : "";
+  tombolMasuk.hidden = !!pengguna;
+  tombolKeluar.hidden = !pengguna;
+  if (!pengguna && jendela.open) jendela.close();
   ambilPesanan();
+}
+
+if (db) {
+  db.auth.onAuthStateChange(function (_event, session) {
+    // setTimeout supaya query database tidak berjalan di dalam callback auth
+    setTimeout(function () { aturTampilanAkun(session); }, 0);
+  });
+} else {
+  ambilPesanan();
+}
 });
 
 // ===== 7. Ambil data (SELECT) =====
@@ -155,10 +287,16 @@ async function ambilPesanan() {
     return;
   }
 
-  // Nomor WA sengaja tidak diambil supaya tidak tampil ke publik
+  if (!pengguna) {
+    tampilBarisKosong("Masuk untuk melihat pesanan Anda.");
+    return;
+  }
+
+  // Hanya pesanan milik akun ini (dijaga juga oleh RLS di Supabase)
   const { data, error } = await db
     .from("pesanan")
     .select("nama, produk, ukuran, jumlah")
+    .eq("user_id", pengguna.id)
     .order("id", { ascending: false })
     .limit(10);
 
@@ -168,7 +306,10 @@ async function ambilPesanan() {
   }
 
   status.textContent = "";
-  if (data.length === 0) return;
+  if (data.length === 0) {
+    tampilBarisKosong("Belum ada pesanan.");
+    return;
+  }
 
   isiPesanan.textContent = "";
   data.forEach(function (pesanan) {
@@ -182,4 +323,114 @@ async function ambilPesanan() {
   });
 }
 
-ambilPesanan();
+function tampilBarisKosong(teks) {
+  isiPesanan.textContent = "";
+  const baris = document.createElement("tr");
+  const sel = document.createElement("td");
+  sel.colSpan = 4;
+  sel.textContent = teks;
+  baris.appendChild(sel);
+  isiPesanan.appendChild(baris);
+}
+
+// ===== 8. Login email & password (Supabase Auth) =====
+function bukaLogin(pesan) {
+  formLogin.reset();
+  aturMode(false);
+  pesanLogin.textContent = pesan || "";
+  jendelaLogin.showModal();
+}
+
+function aturMode(daftar) {
+  modeDaftar = daftar;
+  document.getElementById("judul-login").textContent = daftar ? "Daftar akun" : "Masuk";
+  document.getElementById("sub-login").textContent = daftar
+    ? "Buat akun dengan email dan password (minimal 6 karakter)."
+    : "Masuk dengan email dan password untuk membeli.";
+  tombolLogin.textContent = daftar ? "Daftar" : "Masuk";
+  document.getElementById("teks-ganti").textContent = daftar ? "Sudah punya akun?" : "Belum punya akun?";
+  document.getElementById("tombol-ganti").textContent = daftar ? "Masuk" : "Daftar";
+  document.getElementById("password").autocomplete = daftar ? "new-password" : "current-password";
+  pesanLogin.textContent = "";
+}
+
+document.getElementById("tombol-ganti").addEventListener("click", function () {
+  aturMode(!modeDaftar);
+});
+
+document.getElementById("tutup-login").addEventListener("click", function () {
+  jendelaLogin.close();
+});
+
+tombolMasuk.addEventListener("click", function () {
+  bukaLogin();
+});
+
+tombolKeluar.addEventListener("click", async function () {
+  if (db) await db.auth.signOut();
+});
+
+formLogin.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  if (!db) {
+    pesanLogin.textContent = "Database belum terhubung.";
+    return;
+  }
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  tombolLogin.disabled = true;
+  pesanLogin.textContent = modeDaftar ? "Mendaftarkan..." : "Memeriksa...";
+
+  let hasil;
+  if (modeDaftar) {
+    hasil = await db.auth.signUp({ email: email, password: password });
+  } else {
+    hasil = await db.auth.signInWithPassword({ email: email, password: password });
+  }
+
+  tombolLogin.disabled = false;
+
+  if (hasil.error) {
+    pesanLogin.textContent = terjemahError(hasil.error.message);
+    return;
+  }
+
+  // Kalau konfirmasi email aktif di Supabase, daftar belum langsung login
+  if (modeDaftar && !hasil.data.session) {
+    aturMode(false);
+    pesanLogin.textContent = "Akun dibuat. Buka email Anda dan klik link konfirmasi, lalu masuk di sini.";
+    return;
+  }
+
+  jendelaLogin.close();
+});
+
+function terjemahError(pesan) {
+  if (pesan.includes("Invalid login credentials")) return "Email atau password salah.";
+  if (pesan.includes("Email not confirmed")) return "Email belum dikonfirmasi. Cek kotak masuk email Anda.";
+  if (pesan.includes("already registered")) return "Email ini sudah terdaftar. Silakan masuk.";
+  if (pesan.includes("Password should be")) return "Password minimal 6 karakter.";
+  return "Gagal: " + pesan;
+}
+
+// Tampilan berubah otomatis setiap status login berubah
+function aturTampilanAkun(session) {
+  pengguna = session ? session.user : null;
+  infoAkun.textContent = pengguna ? pengguna.email : "";
+  tombolMasuk.hidden = !!pengguna;
+  tombolKeluar.hidden = !pengguna;
+  if (!pengguna && jendela.open) jendela.close();
+  ambilPesanan();
+}
+
+if (db) {
+  db.auth.onAuthStateChange(function (_event, session) {
+    // setTimeout supaya query database tidak berjalan di dalam callback auth
+    setTimeout(function () { aturTampilanAkun(session); }, 0);
+  });
+} else {
+  ambilPesanan();
+}
