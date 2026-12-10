@@ -1,0 +1,276 @@
+/* ===== Dasar ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Hanken Grotesk", sans-serif;
+  color: #222;
+  background: linear-gradient(#9bcaee, #d3e8f9);
+  border-top: 5px solid #5f628c;
+  min-height: 100vh;
+}
+
+h1, h2 {
+  font-family: "Newsreader", serif;
+  font-weight: 400;
+}
+
+h1 {
+  font-size: 44px;
+  text-align: center;
+  margin-top: 28px;
+}
+
+.petunjuk {
+  text-align: center;
+  color: #666;
+  font-size: 15px;
+  margin: 12px 16px 22px;
+}
+
+/* ===== Lemari dan rel ===== */
+.lemari {
+  width: min(1060px, calc(100% - 32px));
+  margin: 0 auto;
+  border-radius: 22px;
+  border-bottom: 20px solid #af9069;   /* papan kayu */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 8px, rgba(255,255,255,.18) 8px 9px),
+    linear-gradient(#86bde9, #b4d8f3);
+  box-shadow: 0 18px 36px rgba(40, 80, 130, .3);
+  overflow: hidden;
+}
+
+/* bisa digeser ke samping di layar kecil */
+.area-rel {
+  overflow-x: auto;
+  padding: 40px 16px 28px;
+}
+
+.daftar-produk {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  min-width: 828px;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+/* batang rel */
+.daftar-produk::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(#8d8d8d, #5c554c);
+  box-shadow: 0 3px 5px rgba(0,0,0,.25);
+}
+
+.produk {
+  position: relative;
+  width: 122px;
+  padding-top: 24px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  perspective: 600px;
+  align-self: flex-start;
+}
+
+/* tali gantungan */
+.produk::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 2px;
+  height: 18px;
+  background: #666;
+}
+
+.produk img {
+  display: block;
+  width: 112px;
+  height: 150px;
+  margin: 0 auto 8px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 6px 12px rgba(0,0,0,.18);
+  transition: transform .5s ease;
+}
+
+/* efek berputar saat kursor diarahkan */
+.produk:hover img,
+.produk:focus-visible img {
+  transform: rotateY(40deg) scale(1.05);
+}
+
+.produk .nama {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.produk .harga {
+  display: block;
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.status {
+  text-align: center;
+  font-size: 14px;
+  color: #444;
+  margin: 18px 16px 0;
+}
+
+/* ===== Tabel pesanan ===== */
+.pesanan {
+  width: min(760px, calc(100% - 32px));
+  margin: 40px auto 70px;
+}
+
+.pesanan h2 {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.bungkus-tabel {
+  overflow-x: auto;
+  background: rgba(255,255,255,.75);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid #d5e4f0;
+}
+
+/* ===== Footer ===== */
+footer {
+  border-top: 1px solid #a9c5dc;
+  padding: 28px 16px 36px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.isi-footer {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px;
+  color: #666;
+}
+
+.isi-footer strong {
+  color: #222;
+}
+
+.isi-footer a {
+  color: #2b4a6f;
+  text-decoration: none;
+}
+
+/* ===== Jendela detail dan form ===== */
+dialog {
+  margin: auto;
+  width: min(640px, calc(100% - 32px));
+  border: none;
+  border-radius: 16px;
+  padding: 26px;
+}
+
+dialog::backdrop {
+  background: rgba(20, 40, 60, .55);
+}
+
+.tombol-tutup {
+  float: right;
+  border: none;
+  background: none;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.isi-detail {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 22px;
+  clear: both;
+}
+
+.isi-detail img {
+  width: 100%;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.detail-harga {
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+form label {
+  display: block;
+  font-size: 13px;
+  margin: 10px 0 4px;
+}
+
+form input,
+form select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.total {
+  margin: 14px 0 10px;
+}
+
+form button {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: #2b4a6f;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+form button:disabled {
+  opacity: .6;
+}
+
+.pesan-form {
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+@media (max-width: 560px) {
+  h1 { font-size: 34px; }
+  .isi-detail { grid-template-columns: 1fr; }
+  .isi-detail img { max-width: 200px; margin: 0 auto; }
+}
