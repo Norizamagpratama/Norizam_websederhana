@@ -13,7 +13,7 @@ const db = SUPABASE_URL && SUPABASE_KEY
 // Untuk memakai foto asli: simpan foto di folder "images",
 // lalu isi bagian gambar, contoh: gambar: "images/kaos-biru.jpg"
 const daftarProduk = [
-  { nama: "Long Sleeve Sensors Air-Flex white", harga: 335000, warna: "#f4f4f2", model: "panjang", gambar: "iamages/longsleeve-putih.jpg",
+  { nama: "Long Sleeve Sensors Air-Flex white", harga: 335000, warna: "#f4f4f2", model: "panjang", gambar: "images/longsleeve-putih.jpg",
     deskripsi: "Kaos lengan panjang berwarna putih dengan bahan yang ringan." },
   { nama: "Heavyweight Tshirt Kaos Riot Benhur 16s", harga: 199000, warna: "#1f3fb5", model: "kaos", gambar: "",
     deskripsi: "Kaos katun tebal 16s warna biru benhur dengan sablon di bagian depan." },
